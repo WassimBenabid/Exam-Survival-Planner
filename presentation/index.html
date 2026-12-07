@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aaaaaaaaaaa/title>
+<style>
+  :root{
+    --bg:#0a1020; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.02);
+    --text:#e8eefc; --muted:#93a4c3; --soft:#c8d5ee;
+    --blue:#4f8cff; --purple:#9b6bff; --green:#34d399; --orange:#fbbf24; --red:#fb7185;
+    --border:rgba(255,255,255,.09);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; overflow:hidden; color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:#0a1020;
+  }
+  .deck{
+    height:100vh; display:flex; flex-direction:column; position:relative;
+    background:
+      radial-gradient(1200px 600px at 12% 0%, rgba(79,140,255,.15), transparent 60%),
+      radial-gradient(900px 520px at 100% 100%, rgba(155,107,255,.13), transparent 55%),
+      var(--bg);
+  }
+  .top{
+    flex:0 0 auto; display:flex; justify-content:space-between; align-items:center; gap:14px;
+    padding:12px 26px; font-size:13px; color:var(--muted);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .brand{display:flex; align-items:center; gap:10px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .logo{
+    flex:0 0 auto; display:grid; place-items:center; width:27px; height:27px; border-radius:8px;
+    background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff; font-weight:800;
+  }
+  .sep{opacity:.35}
+  #title{color:#cfe0ff; overflow:hidden; text-overflow:ellipsis}
+  .counter{font-variant-numeric:tabular-nums; flex:0 0 auto}
+  .progress{flex:0 0 auto; height:3px; background:rgba(255,255,255,.06)}
+  #bar{display:block; height:100%; width:2.5%; background:linear-gradient(90deg,var(--blue),var(--purple),var(--green)); transition:width .22s ease}
+
+  .slide{
+    display:none; flex:1 1 auto; min-height:0; overflow:auto;
+    flex-direction:column; gap:16px;
+    padding:clamp(18px,3vw,44px) clamp(22px,5vw,84px) 86px;
+  }
+  .slide.active{display:flex; animation:fade .22s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(7px)} to{opacity:1; transform:none}}
+  .slide.center{justify-content:center; align-items:flex-start}
+
+  .eyebrow{
+    margin:0; font-size:12px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+    color:#8db4ff;
+  }
+  h1{font-size:clamp(28px,4.1vw,56px); line-height:1.05; margin:0; letter-spacing:-.02em}
+  h2{font-size:clamp(21px,2.6vw,36px); line-height:1.12; margin:0; letter-spacing:-.01em}
+  h3{font-size:clamp(16px,1.45vw,20px); margin:0}
+  p{margin:0; line-height:1.55; color:var(--soft); font-size:clamp(14.5px,1.25vw,17px)}
+  .lead{font-size:clamp(16px,1.7vw,22px); color:#dbe6fb; max-width:1150px}
+  .muted{color:var(--muted)}
+  .small{font-size:13.5px}
+  .mono{font-family:Consolas,"Cascadia Code",monospace}
+
+  .grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+  .grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+  .grid4{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border); border-radius:15px; padding:15px 17px;
+  }
+  .card h3{margin-bottom:5px}
+  .card p{font-size:14.5px}
+  .card.blue{border-color:rgba(79,140,255,.35)}
+  .card.purple{border-color:rgba(155,107,255,.35)}
+  .card.green{border-color:rgba(52,211,153,.35)}
+  .card.orange{border-color:rgba(251,191,36,.35)}
+  .card.red{border-color:rgba(251,113,133,.35)}
+
+  .tag{
+    display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+    padding:4px 9px; border-radius:999px; color:#8db4ff;
+    background:rgba(79,140,255,.14); border:1px solid rgba(79,140,255,.3);
+  }
+  .tag.green{color:#7ff0c6; background:rgba(52,211,153,.12); border-color:rgba(52,211,153,.3)}
+  .tag.purple{color:#c9b2ff; background:rgba(155,107,255,.13); border-color:rgba(155,107,255,.32)}
+  .tag.orange{color:#ffd57a; background:rgba(251,191,36,.11); border-color:rgba(251,191,36,.3)}
+  .tag.red{color:#ffa7b4; background:rgba(251,113,133,.11); border-color:rgba(251,113,133,.3)}
+
+  table{width:100%; border-collapse:collapse; font-size:14px; background:rgba(255,255,255,.02); border-radius:12px; overflow:hidden}
+  th,td{text-align:left; padding:8px 11px; border-bottom:1px solid rgba(255,255,255,.07); vertical-align:top}
+  th{background:rgba(255,255,255,.055); color:#b9c9e6; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em}
+  tr:last-child td{border-bottom:none}
+  td code, p code, li code{white-space:nowrap}
+
+  code{
+    font-family:Consolas,"Cascadia Code",monospace; font-size:.92em;
+    background:rgba(79,140,255,.15); color:#c7d9ff; padding:1px 6px; border-radius:6px;
+  }
+  pre.code{
+    margin:0; background:#070c18; border:1px solid rgba(255,255,255,.08); border-radius:13px;
+    padding:13px 16px; overflow:auto; line-height:1.5; font-size:13.5px;
+  }
+  pre.code code{background:none; padding:0; color:#d7e3ff; font-size:inherit; white-space:pre}
+
+  .flow{display:flex; flex-wrap:wrap; gap:9px; align-items:stretch}
+  .flow .step{
+    flex:1 1 150px; background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    padding:11px 13px; font-size:14px;
+  }
+  .flow .step b{display:block; color:#fff; margin-bottom:3px}
+  .flow .arrow{display:grid; place-items:center; color:var(--blue); font-size:21px; flex:0 0 auto}
+
+  .steps{counter-reset:s; display:flex; flex-direction:column; gap:8px}
+  .steps .step{
+    display:flex; gap:12px; align-items:flex-start; background:var(--panel);
+    border:1px solid var(--border); border-radius:12px; padding:10px 14px; font-size:14.5px;
+  }
+  .steps .step::before{
+    counter-increment:s; content:counter(s);
+    flex:0 0 auto; display:grid; place-items:center; width:25px; height:25px; border-radius:8px;
+    background:rgba(79,140,255,.18); color:#9dc0ff; font-weight:800; font-size:13px;
+  }
+
+  .kbd{
+    display:inline-block; padding:2px 7px; border-radius:6px; border:1px solid rgba(255,255,255,.18);
+    border-bottom-width:2px; background:rgba(255,255,255,.06); font-size:12.5px; color:#dfe9ff;
+  }
+  ul.clean{margin:0; padding-left:18px; color:var(--soft); line-height:1.6; font-size:14.5px}
+  ul.clean li{margin:3px 0}
+  .big-num{font-size:clamp(24px,3vw,38px); font-weight:800; color:#fff; line-height:1}
+
+  .tree{font-family:Consolas,"Cascadia Code",monospace; font-size:13.5px; line-height:1.55; color:#c9d8f5; white-space:pre; overflow:auto}
+
+  .nav{position:fixed; right:20px; bottom:18px; display:flex; gap:8px; z-index:20}
+  .nav button{
+    width:42px; height:42px; border-radius:12px; border:1px solid rgba(255,255,255,.14);
+    background:rgba(17,26,46,.92); color:#dbe6fb; font-size:20px; cursor:pointer;
+    transition:background .15s,border-color .15s;
+  }
+  .nav button:hover{background:rgba(79,140,255,.22); border-color:rgba(79,140,255,.5)}
+
+  .overview{position:fixed; inset:0; z-index:60; background:rgba(5,9,18,.97); padding:34px 40px; overflow:auto}
+  .overview[hidden]{display:none}
+  .overview h2{margin-bottom:16px}
+  .ov-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:9px}
+  .ov-grid button{
+    text-align:left; padding:10px 13px; border-radius:11px; cursor:pointer;
+    background:var(--panel); border:1px solid var(--border); color:var(--soft); font-size:13.5px;
+    line-height:1.35;
+  }
+  .ov-grid button b{color:#9dc0ff; margin-right:7px}
+  .ov-grid button:hover{border-color:rgba(79,140,255,.55); background:rgba(79,140,255,.13)}
+
+  @media (max-width:900px){
+    .grid3,.grid4,.split{grid-template-columns:1fr 1fr}
+    .slide{padding-bottom:80px}
+  }
+  @media (max-width:620px){
+    .grid2,.grid3,.grid4,.split{grid-template-columns:1fr}
+    .top{padding:10px 14px}
+    .slide{padding:16px 16px 76px}
+  }
+  @media print{
+    body{overflow:visible; background:#fff}
+    .deck{height:auto; background:#fff}
+    .top,.progress,.nav{display:none}
+    .slide{display:flex !important; position:static; page-break-after:always; color:#111; background:#fff; padding:24px}
+    h1,h2,h3,p,.card,td,th{color:#111 !important}
+    .card,table{border-color:#ccc}
+    pre.code{background:#f3f5f9}
+    pre.code code{color:#111}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="top">
+    <div class="brand"><span class="logo">E</span> Exam Survival Planner <span class="sep">·</span> <span id="title">Char7 el code</span></div>
+    <div class="counter" id="counter">1 / 40</div>
+  </header>
+  <div class="progress"><span id="bar"></span></div>
+
+  <!-- 1 -->
+  <section class="slide active center" data-title="Intro">
+    <p class="eyebrow">Exam Survival Planner</p>
+    <h1>Char7 el code<br><span style="color:var(--blue)">men A l'Z</span></h1>
+    <p class="lead">PHP · MySQL · HTML · CSS · JavaScript — b derja, bla jargon, men el fichier l'ekher 7atta el algorithme.</p>
+    <div class="grid3" style="width:100%; max-width:1050px; margin-top:8px">
+      <div class="card blue"><h3>40 slide</h3><p class="small">Tartib mantiqi: structure → data → code → algo → sécurité.</p></div>
+      <div class="card purple"><h3>~30 min</h3><p class="small">Kol slide 3andou script mte3ou fil fichier <code>script-video.md</code>.</p></div>
+      <div class="card green"><h3>Jahez l'tasjil</h3><p class="small">7ellha fil navigateur, F11, w bda b <span class="kbd">→</span> wala <span class="kbd">Space</span>.</p></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-title="Kifech test3mel el slides">
+    <p class="eyebrow">Mode d'emploi</p>
+    <h1>Kifech tet7arrek</h1>
+    <div class="grid2">
+      <div class="card">
+        <h3>Clavier</h3>
+        <ul class="clean">
+          <li><span class="kbd">→</span> / <span class="kbd">Space</span> / <span class="kbd">PageDown</span> : slide jeya</li>
+          <li><span class="kbd">←</span> / <span class="kbd">PageUp</span> : slide 9bal</li>
+          <li><span class="kbd">Home</span> / <span class="kbd">End</span> : l'awwel / l'ekher</li>
+          <li><span class="kbd">O</span> : vue d'ensemble (kol el slides)</li>
+          <li><span class="kbd">F</span> : plein écran</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>L'tasjil</h3>
+        <ul class="clean">
+          <li>7ell <code>presentation/index.html</code> fil Chrome.</li>
+          <li>F11 bach el slides twalli full screen.</li>
+          <li>OBS: <code>Window Capture</code> + micro.</li>
+          <li>1920×1080, 30fps, MP4 (H.264).</li>
+          <li>9ra men <code>script-video.md</code> w badel b <span class="kbd">→</span>.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted small">El slide hedha ma yet7ellch fil video ila t7eb — tnajjem tabda direct men slide 3.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-title="Chnowa el projet">
+    <p class="eyebrow">Vue générale</p>
+    <h1>Chnowa ya3mel el site?</h1>
+    <p class="lead">Application web l'etudiant: y7ott data mte3ou, el site ya7seblou planning révision 3al 30 jour jeyyin.</p>
+    <div class="grid3">
+      <div class="card blue"><h3>1. Compte</h3><p>Inscription / connexion b mot de passe haché. Kol user 3andou data mte3ou bark.</p></div>
+      <div class="card green"><h3>2. Matières</h3><p>Nom + difficulté 1–5 + coefficient. El base teb9a tverifi.</p></div>
+      <div class="card orange"><h3>3. Examens</h3><p>Date l'kol matière (max examen wa7ed l'kol matière).</p></div>
+      <div class="card purple"><h3>4. Disponibilités</h3><p>9adeh se3a tnajjem t9ra kol nhar, 0–12.</p></div>
+      <div class="card green"><h3>5. Planning</h3><p>Génération automatique: priorité + répartition 3al 30 jour.</p></div>
+      <div class="card blue"><h3>6. Statistiques</h3><p>Dashboard, totaux, graphique SVG, matière la plus prioritaire.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-title="Les 3 étages">
+    <p class="eyebrow">Architecture</p>
+    <h1>Site web = 3 étages</h1>
+    <div class="grid3">
+      <div class="card blue">
+        <span class="tag">1 · Client</span>
+        <h3 style="margin-top:8px">Navigateur</h3>
+        <p>Chrome yaffichi HTML/CSS w yekhdem JavaScript. Houwa li ychouf el user.</p>
+      </div>
+      <div class="card purple">
+        <span class="tag purple">2 · Serveur</span>
+        <h3 style="margin-top:8px">Apache + PHP</h3>
+        <p>Y9ra el talab, yverifi, y7adher el page w y3ayet l'base.</p>
+      </div>
+      <div class="card green">
+        <span class="tag green">3 · Base</span>
+        <h3 style="margin-top:8px">MySQL</h3>
+        <p>L'armoire mte3 data: users, matières, examens, dispos, planning.</p>
+      </div>
+    </div>
+    <div class="flow" style="margin-top:4px">
+      <div class="step"><b>Navigateur</b>HTTP request</div><div class="arrow">→</div>
+      <div class="step"><b>PHP</b>validation + SQL</div><div class="arrow">→</div>
+      <div class="step"><b>MySQL</b>data</div><div class="arrow">→</div>
+      <div class="step"><b>PHP</b>HTML/JSON</div><div class="arrow">→</div>
+      <div class="step"><b>Navigateur</b>affichage</div>
+    </div>
+    <p class="muted">Methal: client fi restaurant → serveur → makhzen → plat.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-title="Les langages">
+    <p class="eyebrow">Les technologies</p>
+    <h1>Chkoun yekhdem chnowa?</h1>
+    <table>
+      <thead><tr><th>Langage</th><th>Fin yekhdem</th><th>Chnowa ydour bih</th></tr></thead>
+      <tbody>
+        <tr><td><b>PHP</b></td><td>Serveur</td><td>Logique, validation, sécurité, appels SQL, génération HTML/JSON.</td></tr>
+        <tr><td><b>SQL</b></td><td>MySQL</td><td>SELECT / INSERT / UPDATE / DELETE — el data.</td></tr>
+        <tr><td><b>HTML</b></td><td>Navigateur</td><td>Structure: formulaires, tableaux, titres.</td></tr>
+        <tr><td><b>CSS</b></td><td>Navigateur</td><td>Décoration: couleurs, grid, responsive.</td></tr>
+        <tr><td><b>JavaScript</b></td><td>Navigateur</td><td>Validation, aperçus, fetch (AJAX), graphique SVG.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">El projet <b>bla framework</b>: ni Laravel, ni React. Kol chay natif — a7sen bach tfahm el asl.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-title="MVC — analogie restaurant">
+    <p class="eyebrow">Architecture MVC</p>
+    <h1>El restaurant</h1>
+    <div class="grid4">
+      <div class="card blue"><h3>Router</h3><p><b>Maître d'hôtel</b><br>Ychouf chkoun talab chnowa w ywajjah l'page.</p></div>
+      <div class="card purple"><h3>Controller</h3><p><b>Chef de salle</b><br>Yverifi el commande (validation, sécurité).</p></div>
+      <div class="card green"><h3>Model</h3><p><b>Magasinier</b><br>Yjib w y7ott el données fil base.</p></div>
+      <div class="card orange"><h3>View</h3><p><b>El plat</b><br>HTML li ychoufou el client.</p></div>
+    </div>
+    <p class="lead"><code>M</code>odel = data · <code>V</code>iew = affichage · <code>C</code>ontroller = décision.</p>
+    <p class="muted">El fayda: kol chay fi blasetou, w el sécurité ma tetnassach.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-title="Structure des dossiers">
+    <p class="eyebrow">Organisation</p>
+    <h1>Chnowa fin?</h1>
+    <div class="split">
+      <pre class="code"><code class="tree">exam-survival-planner/
+├── assets/          CSS + JS
+├── config/          connexion + bootstrap
+├── controllers/     5 contrôleurs
+├── database/        schema.sql + seed.sql
+├── models/          5 modèles
+├── views/           12 fichiers HTML
+├── index.php        el router
+├── login.php        ┐
+├── register.php     │
+├── dashboard.php    │ biban (entry points)
+├── subjects.php     │ 6 lignes kol wa7ed
+├── exams.php        │
+├── availability.php │
+├── planner.php      │
+├── statistics.php   │
+├── account.php      │
+└── logout.php       ┘</code></pre>
+      <div class="card">
+        <h3>3 categories</h3>
+        <ul class="clean">
+          <li><b>Public:</b> fichiers racine + <code>assets/</code></li>
+          <li><b>Interne:</b> <code>config/</code>, <code>controllers/</code>, <code>models/</code>, <code>views/</code>, <code>database/</code></li>
+          <li><b>Documentation:</b> README, PDF, image</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-title="Racine vs views">
+    <p class="eyebrow">So2al m3awed</p>
+    <h1>Racine vs <code>views/</code></h1>
+    <div class="split">
+      <div class="card blue">
+        <span class="tag">Racine</span>
+        <h3 style="margin-top:8px">El biban</h3>
+        <ul class="clean">
+          <li>3andhom adresse fil navigateur.</li>
+          <li>6 lignes: <code>$_GET['page']=...</code> + <code>require index.php</code>.</li>
+          <li>Ma fihomch HTML wala SQL.</li>
+        </ul>
+      </div>
+      <div class="card purple">
+        <span class="tag purple">views/</span>
+        <h3 style="margin-top:8px">Les pièces</h3>
+        <ul class="clean">
+          <li>Ma 3andhomch adresse — yet7ellou b <code>require</code>.</li>
+          <li>HTML + <code>&lt;?= e(...) ?&gt;</code> bark.</li>
+          <li>Ma fihomch SQL wala décision.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="step"><b>subjects.php</b>bab</div><div class="arrow">→</div>
+      <div class="step"><b>index.php</b>router</div><div class="arrow">→</div>
+      <div class="step"><b>Controller</b>validation</div><div class="arrow">→</div>
+      <div class="step"><b>Model</b>SQL</div><div class="arrow">→</div>
+      <div class="step"><b>views/</b>HTML</div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-title="El router index.php">
+    <p class="eyebrow">Le point d'entrée</p>
+    <h1><code>index.php</code> — el 3a9l</h1>
+    <div class="split">
+      <div>
+        <pre class="code"><code>// fichier racine sghir
+$_GET['page'] = 'subjects';
+require __DIR__ . '/index.php';</code></pre>
+        <p class="muted small" style="margin-top:8px">Kol page 3andha "ticket" kima hedha. <code>__DIR__</code> = dossier mte3 el fichier.</p>
+      </div>
+      <table>
+        <thead><tr><th>Fin fil router</th><th>Chnowa yekhdem</th></tr></thead>
+        <tbody>
+          <tr><td><code>action=generate</code></td><td>JSON mte3 el planning</td></tr>
+          <tr><td><code>logout</code></td><td>déconnexion (CSRF)</td></tr>
+          <tr><td><code>login / register</code></td><td>pages publiques</td></tr>
+          <tr><td><code>home</code></td><td>accueil public</td></tr>
+          <tr><td>pages privées</td><td><code>require_auth()</code> + switch</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted"><b>index.php</b> howa el wa7ed fil racine li fih logique — l'ba9i ken y3aytoulou.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-title="Parcours d'une requête">
+    <p class="eyebrow">Cycle de vie</p>
+    <h1>Methal: tzid matière</h1>
+    <div class="steps">
+      <div class="step">T7ell <code>subjects.php</code> → y9oul <code>page=subjects</code> w y3ayet <code>index.php</code>.</div>
+      <div class="step"><code>bootstrap.php</code>: session + models/controllers + fonctions.</div>
+      <div class="step"><code>index.php</code>: <code>require_auth()</code> → connecté? → <code>SubjectController</code>.</div>
+      <div class="step">Controller: <code>verify_csrf()</code> + y9ra <code>$_POST</code> + validation.</div>
+      <div class="step">Model: <code>INSERT</code> b requête préparée w <code>user_id</code>.</div>
+      <div class="step">Ila njja7? <code>set_flash()</code> + <code>redirect('subjects')</code>.</div>
+      <div class="step">Page t3awed t7ell: <code>layout.php</code> + <code>views/subjects.php</code> (b <code>e()</code>).</div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-title="bootstrap — session">
+    <p class="eyebrow">config/bootstrap.php · 1/2</p>
+    <h1>El session (el bracelet)</h1>
+    <pre class="code"><code>session_set_cookie_params([
+  'httponly' =&gt; true,   // JS ma y9rach el cookie
+  'secure'   =&gt; ... ,   // ken m3a HTTPS
+  'samesite' =&gt; 'Lax',  // protection CSRF
+]);
+session_start();</code></pre>
+    <div class="grid3">
+      <div class="card blue"><h3>Sécurité</h3><p>HttpOnly + SameSite + Secure + <code>use_strict_mode</code>.</p></div>
+      <div class="card purple"><h3>Chkoun enti?</h3><p><code>$_SESSION['user_id']</code> = el identifiant mte3 el compte.</p></div>
+      <div class="card green"><h3>Renouvellement</h3><p><code>session_regenerate_id(true)</code> mora login/password bach ma yetsarraqch el bracelet.</p></div>
+    </div>
+    <p class="muted">Zid: <code>set_flash()</code> ykhazzen message fil session, <code>layout.php</code> y9rah w yamsa7ou (yban marra wa7da).</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-title="bootstrap — les fonctions">
+    <p class="eyebrow">config/bootstrap.php · 2/2</p>
+    <h1>Les fonctions 3amma</h1>
+    <table>
+      <thead><tr><th>Fonction</th><th>Chnowa ta3mel</th></tr></thead>
+      <tbody>
+        <tr><td><code>e($v)</code></td><td>Échappe HTML → 7maya men XSS.</td></tr>
+        <tr><td><code>post_string / post_int</code></td><td>Y9raw valeur men formulaire w yverifiw type.</td></tr>
+        <tr><td><code>csrf_token()</code></td><td>Jeton 3achwa2i 64 7arf fil session.</td></tr>
+        <tr><td><code>verify_csrf()</code></td><td>Y9abel token → ila ghalet <b>419</b> + exit.</td></tr>
+        <tr><td><code>current_user_id()</code></td><td>Chkoun connecté (wala <code>null</code>).</td></tr>
+        <tr><td><code>require_auth()</code></td><td>Ila ma connectitch → <code>login.php</code>.</td></tr>
+        <tr><td><code>redirect($page)</code></td><td>Redirection b <b>liste m9ayda</b>.</td></tr>
+        <tr><td><code>set_flash($type,$msg)</code></td><td>Message temporaire men be3d redirection.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" data-title="config/database.php">
+    <p class="eyebrow">config/database.php</p>
+    <h1>Connexion + base automatique</h1>
+    <div class="split">
+      <div class="steps">
+        <div class="step">Y9ra <code>DB_HOST / DB_NAME / DB_USER / DB_PASSWORD</code> (wala valeurs WAMP).</div>
+        <div class="step">Yverifi esm el base b regex (<code>^[A-Za-z0-9_]+$</code>).</div>
+        <div class="step">Yconnecti l'serveur → <code>CREATE DATABASE IF NOT EXISTS</code>.</div>
+        <div class="step">Yconnecti l'base → <code>initializeSchema()</code> y9ra <code>schema.sql</code> w y-execute kol instruction.</div>
+        <div class="step">Y7afdha fil <code>private static ?PDO $connection</code> (marra wa7da).</div>
+      </div>
+      <div>
+        <pre class="code"><code>$options = [
+  PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION,
+  PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC,
+  PDO::ATTR_EMULATE_PREPARES =&gt; false,
+];</code></pre>
+        <p class="muted small" style="margin-top:8px"><b>Exception</b> = ay 8alta SQL tbi9i 3al surface. <b>EMULATE=false</b> = requêtes préparées 7a9i9iya (anti injection).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide" data-title="Base de données — 5 tables">
+    <p class="eyebrow">database/schema.sql</p>
+    <h1>5 tables</h1>
+    <div class="grid3">
+      <div class="card blue"><h3>users</h3><p class="small"><code>id</code>, <code>fullname</code>, <code>email</code> UNIQUE, <code>password</code> (hash), <code>created_at</code></p></div>
+      <div class="card green"><h3>subjects</h3><p class="small"><code>id</code>, <code>user_id</code>, <code>name</code>, <code>difficulty</code> 1–5, <code>coefficient</code> 0.1–20</p></div>
+      <div class="card orange"><h3>exams</h3><p class="small"><code>id</code>, <code>subject_id</code> UNIQUE, <code>exam_date</code></p></div>
+      <div class="card purple"><h3>availabilities</h3><p class="small"><code>user_id</code>, <code>day_name</code>, <code>available_hours</code> ≤ 12</p></div>
+      <div class="card blue"><h3>study_plans</h3><p class="small"><code>user_id</code>, <code>subject_id</code>, <code>study_date</code>, <code>hours</code></p></div>
+      <div class="card green"><h3>El fekra</h3><p class="small">Kol table = sujet wa7ed. El relations yerb7ou el tables b3adhhom.</p></div>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide" data-title="Relations + contraintes">
+    <p class="eyebrow">Intégrité</p>
+    <h1>El base t7mi rou7ha</h1>
+    <div class="split">
+      <div class="card">
+        <h3>Relations</h3>
+        <ul class="clean">
+          <li>User 1 → n matières</li>
+          <li>Matière 1 → 0..1 examen</li>
+          <li>User 1 → 7 disponibilités</li>
+          <li>User + Matière → n séances</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card green" style="margin-bottom:9px"><h3>CASCADE</h3><p class="small">Tamsa7 user → kol chay mte3ou ytamsa7. Tamsa7 matière → examen + séances mte3ha.</p></div>
+        <div class="card blue" style="margin-bottom:9px"><h3>UNIQUE</h3><p class="small">Ma tnajjemch 2 matières b nafs esm l'nafs user, wala 2 examens l'nafs matière.</p></div>
+        <div class="card orange"><h3>CHECK</h3><p class="small">Difficulté 1–5, coefficient 0.1–20, heures 0–12. El base terfodh el valeur ghalta.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide" data-title="Models — User">
+    <p class="eyebrow">models/ · 1/4</p>
+    <h1>User — el compte</h1>
+    <table>
+      <thead><tr><th>Méthode</th><th>Chnowa ta3mel</th></tr></thead>
+      <tbody>
+        <tr><td><code>findByEmail</code></td><td>Yjib el user + el hash mte3 el password.</td></tr>
+        <tr><td><code>create</code></td><td><code>INSERT</code> + <code>password_hash($p, PASSWORD_DEFAULT)</code>.</td></tr>
+        <tr><td><code>find</code></td><td>Yjib el user <b>bla</b> password (l'affichage).</td></tr>
+        <tr><td><code>findForAccountUpdate</code></td><td>Yjib m3a password bach nverifiw el actuel.</td></tr>
+        <tr><td><code>emailInUseByAnotherUser</code></td><td>Email mstakhdem 3and 7add ekher?</td></tr>
+        <tr><td><code>updateAccount</code></td><td>Update nom/email; password ken ila 3titek wa7ed jdid.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted"><b>Hash</b> = empreinte one-way: ma tetfakch. <code>password_verify</code> howa li y9abel.</p>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide" data-title="Model Subject">
+    <p class="eyebrow">models/ · 2/4</p>
+    <h1>Subject — el matières</h1>
+    <div class="split">
+      <table>
+        <thead><tr><th>Méthode</th><th>Chnowa</th></tr></thead>
+        <tbody>
+          <tr><td><code>allForUser</code></td><td>Liste + date examen (<code>LEFT JOIN</code>).</td></tr>
+          <tr><td><code>create</code></td><td><code>INSERT</code>.</td></tr>
+          <tr><td><code>update</code></td><td><code>WHERE id AND user_id</code>.</td></tr>
+          <tr><td><code>delete</code></td><td><code>WHERE id AND user_id</code>.</td></tr>
+          <tr><td><code>belongsToUser</code></td><td>El matière mte3ek?</td></tr>
+          <tr><td><code>countForUser</code></td><td>9adeh matière (dashboard).</td></tr>
+          <tr><td><code>planningData</code></td><td>Ken matières b examen futur (<code>INNER JOIN</code>).</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="card blue" style="margin-bottom:9px"><h3>LEFT vs INNER</h3><p class="small"><b>LEFT</b> = kol matière 7atta bla examen. <b>INNER</b> = ken li 3andhom examen.</p></div>
+        <div class="card red"><h3>El 9a3ida</h3><p class="small">Kol <code>WHERE</code> fih <code>user_id</code> → ma tnajjemch tmodifi data mte3 7add ekher 7atta b <code>?edit=</code> ghalet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 -->
+  <section class="slide" data-title="Model Exam">
+    <p class="eyebrow">models/ · 3/4</p>
+    <h1>Exam — les dates</h1>
+    <div class="split">
+      <table>
+        <thead><tr><th>Méthode</th><th>Chnowa</th></tr></thead>
+        <tbody>
+          <tr><td><code>allForUser</code></td><td>Examens m3a esm el matière.</td></tr>
+          <tr><td><code>upsert</code></td><td>Yzid wala ybaddel el date (<code>ON DUPLICATE KEY UPDATE</code>).</td></tr>
+          <tr><td><code>update</code></td><td>Update b join 3al propriétaire.</td></tr>
+          <tr><td><code>delete</code></td><td>Delete b join 3al propriétaire.</td></tr>
+          <tr><td><code>countForUser</code></td><td>9adeh examen.</td></tr>
+          <tr><td><code>nextForUser</code></td><td>A9rab examen futur.</td></tr>
+        </tbody>
+      </table>
+      <div class="card orange">
+        <h3>UPSERT</h3>
+        <p class="small"><code>INSERT ... SELECT ... ON DUPLICATE KEY UPDATE</code></p>
+        <p class="small" style="margin-top:6px">Ila el matière 3andha déjà examen (UNIQUE <code>subject_id</code>) → ybaddel el date. Sinon → yzid.</p>
+      </div>
+    </div>
+    <p class="muted">El format mte3 el date (JJ/MM/AAAA) yetverifi fil <b>controller</b>, mch hne.</p>
+  </section>
+
+  <!-- 19 -->
+  <section class="slide" data-title="Models Availability + StudyPlan">
+    <p class="eyebrow">models/ · 4/4</p>
+    <h1>Disponibilités + Planning</h1>
+    <div class="split">
+      <div class="card purple">
+        <h3>Availability</h3>
+        <p class="small"><code>DAYS</code> = Monday→Lundi … Sunday→Dimanche.</p>
+        <ul class="clean">
+          <li><code>allForUser</code>: yjib w ymala les jours na9sin b <b>0</b>.</li>
+          <li><code>saveForUser</code>: upsert <b>kol nhar b wa7dou</b>.</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3>StudyPlan</h3>
+        <ul class="clean">
+          <li><code>totalHours</code>: <code>SUM</code> ken futur.</li>
+          <li><code>upcomingForUser</code>: séances + <code>LIMIT</code>.</li>
+          <li><code>upcomingTotals</code>: <code>GROUP BY</code> matière (l graphique).</li>
+          <li><code>replaceGenerated</code>: <b>transaction</b> DELETE + INSERT + commit / rollback.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">Transaction = "kol chay wala walou": ila INSERT tfachel, el DELETE yetradd.</p>
+  </section>
+
+  <!-- 20 -->
+  <section class="slide" data-title="Controllers + Auth">
+    <p class="eyebrow">controllers/ · 1/5</p>
+    <h1>Auth — inscription / connexion</h1>
+    <div class="steps">
+      <div class="step">Déjà connecté? → <code>redirect('dashboard')</code>.</div>
+      <div class="step">POST: <code>verify_csrf()</code> + y9ra les champs.</div>
+      <div class="step"><b>Register:</b> nom ≤100, email valide, password ≥8, confirmation, email mch mstakhdem.</div>
+      <div class="step"><code>create()</code> → <code>session_regenerate_id(true)</code> → <code>$_SESSION['user_id']</code> → flash → dashboard.</div>
+      <div class="step"><b>Login:</b> <code>password_verify</code> → session; sinon message 3am (ma n9ollouch chkoun ghalet).</div>
+      <div class="step"><b>Logout:</b> CSRF → clear session + cookie → <code>session_destroy()</code>.</div>
+    </div>
+  </section>
+
+  <!-- 21 -->
+  <section class="slide" data-title="Controller Account">
+    <p class="eyebrow">controllers/ · 2/5</p>
+    <h1>Account — Mon compte</h1>
+    <div class="split">
+      <div class="steps">
+        <div class="step"><code>require_auth()</code> + <code>findForAccountUpdate()</code>.</div>
+        <div class="step">Compte ma b9ach mawjoud → destroy + login.</div>
+        <div class="step">POST: CSRF + nom/email/current/new/confirmation.</div>
+        <div class="step">Verif: nom, email, <b>mot de passe actuel</b>, new ≥8, confirmation, email mch 3and 7add ekher.</div>
+        <div class="step">Update → ila baddel password, regenerate session ID.</div>
+      </div>
+      <div class="card blue">
+        <h3>Points mohimin</h3>
+        <ul class="clean">
+          <li><code>passwordChangeRequested</code> = new wala confirmation mch farghin.</li>
+          <li>Ila ma 3titekch password jdid → yeb9a el 9dim.</li>
+          <li><code>catch 23000</code> = email mstakhdem (UNIQUE).</li>
+          <li>Fil 8alta, y3awed y7ott les valeurs bach ma tkhasrouch.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 22 -->
+  <section class="slide" data-title="Controller Subject">
+    <p class="eyebrow">controllers/ · 3/5</p>
+    <h1>SubjectController</h1>
+    <div class="split">
+      <div class="card blue">
+        <h3>POST action=delete</h3>
+        <p class="small"><code>delete(id, userId)</code> → ila <code>false</code> error "introuvable ou accès refusé"; sinon flash + redirect.</p>
+      </div>
+      <div class="card green">
+        <h3>POST action=save</h3>
+        <p class="small">Validation: nom ≤100, difficulté 1–5, coefficient 0.1–20. <code>id&gt;0</code> → update, sinon create.</p>
+      </div>
+    </div>
+    <div class="code" style="margin:0">
+      <pre class="code"><code>catch (PDOException $e) {
+  if ($e-&gt;getCode() === '23000')
+    $error = 'Vous avez déjà une matière portant ce nom.';
+  else throw $e;
+}</code></pre>
+    </div>
+    <p class="muted"><code>?edit=ID</code> → ylawwej fil liste mte3 el user bark (ma yjibch matière mte3 7add ekher).</p>
+  </section>
+
+  <!-- 23 -->
+  <section class="slide" data-title="Controller Exam">
+    <p class="eyebrow">controllers/ · 4/5</p>
+    <h1>ExamController — validation date</h1>
+    <pre class="code"><code>$date = preg_match('/^\d{2}\/\d{2}\/\d{4}$/D', $input)
+  ? DateTimeImmutable::createFromFormat('!d/m/Y', $input)
+  : false;
+
+$ok = $date
+  &amp;&amp; $date-&gt;format('d/m/Y') === $input   // 31/02 ma temchich
+  &amp;&amp; $date-&gt;format('Y-m-d') &gt;= date('Y-m-d'); // mch passé</code></pre>
+    <div class="grid3">
+      <div class="card blue"><h3>Format</h3><p>JJ/MM/AAAA.</p></div>
+      <div class="card orange"><h3>Date 7a9i9iya</h3><p>Yrefdi 31/02 w 32/13.</p></div>
+      <div class="card red"><h3>Mch fil passé</h3><p>Comparaison ISO.</p></div>
+    </div>
+    <p class="muted">Ba3d: propriété mte3 el matière → <code>upsert</code> / <code>update</code> → <code>catch 23000</code> = "déjà un examen 3al matière".</p>
+  </section>
+
+  <!-- 24 -->
+  <section class="slide" data-title="Controller Planner">
+    <p class="eyebrow">controllers/ · 5/5</p>
+    <h1>PlannerController — page + dispos</h1>
+    <div class="split">
+      <div class="card blue">
+        <h3><code>index()</code></h3>
+        <ul class="clean">
+          <li><code>upcomingForUser(30)</code> → liste.</li>
+          <li><code>upcomingTotals</code> → par matière.</li>
+          <li>Y7seb <code>percentage = hours*100 / max(1,total)</code>.</li>
+          <li>Layout + view.</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3><code>availability()</code></h3>
+        <ul class="clean">
+          <li>POST: CSRF + <code>hours</code> lezmha tableau.</li>
+          <li><code>foreach (DAYS)</code> + <code>FILTER_VALIDATE_INT</code>.</li>
+          <li>0 ≤ x ≤ 12 sinon error.</li>
+          <li>Kol chay mrigel → <code>saveForUser</code> → flash → redirect.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">El méthode el 3a9liya el kbira: <code>generate()</code> — ja slide 30.</p>
+  </section>
+
+  <!-- 25 -->
+  <section class="slide" data-title="Views + layout">
+    <p class="eyebrow">views/ · 1/2</p>
+    <h1>Kifech yet7ell view?</h1>
+    <pre class="code"><code>$pageTitle   = 'Mes matières';
+$viewContent = __DIR__ . '/../views/subjects.php';
+require __DIR__ . '/../views/layout.php';</code></pre>
+    <div class="flow">
+      <div class="step"><b>Controller</b>y7adher variables</div><div class="arrow">→</div>
+      <div class="step"><b>layout.php</b>coquille + menu</div><div class="arrow">→</div>
+      <div class="step"><b>require $viewContent</b>el page fil wost</div>
+    </div>
+    <div class="grid3">
+      <div class="card blue"><h3>layout</h3><p><code>head</code>, sidebar, topbar, flash, footer.</p></div>
+      <div class="card purple"><h3>Flash</h3><p>Y9ra <code>$_SESSION['flash']</code> w yamsa7ou → yban marra wa7da.</p></div>
+      <div class="card green"><h3>Meta CSRF</h3><p><code>&lt;meta name="csrf-token"&gt;</code> bach JS yab3athou.</p></div>
+    </div>
+  </section>
+
+  <!-- 26 -->
+  <section class="slide" data-title="Views + e()">
+    <p class="eyebrow">views/ · 2/2</p>
+    <h1>Kol view w chnouwa testanna</h1>
+    <div class="split">
+      <table>
+        <thead><tr><th>View</th><th>Variables</th></tr></thead>
+        <tbody>
+          <tr><td><code>dashboard</code></td><td>counts, nextExam, plan, chart</td></tr>
+          <tr><td><code>subjects</code></td><td>subjects, editSubject, error</td></tr>
+          <tr><td><code>exams</code></td><td>subjects, exams, editExam</td></tr>
+          <tr><td><code>availability</code></td><td>availability, error</td></tr>
+          <tr><td><code>planner</code></td><td>plan, chartTotals</td></tr>
+          <tr><td><code>statistics</code></td><td>chartHours, topPriority</td></tr>
+          <tr><td><code>account</code></td><td>account, errors</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="card red" style="margin-bottom:9px"><h3>3alech <code>e()</code>?</h3><p class="small">Ila esm matière fih <code>&lt;script&gt;</code>, <code>e()</code> y7awlou l'texte 3adi → ma yekhdemch. Hedha <b>XSS</b> protection.</p></div>
+        <div class="card blue"><h3>chart.php</h3><p class="small">SVG: <code>text</code> + <code>rect</code> track + <code>rect</code> barra b <code>width = 350 * % / 100</code>. Yet3awed yet7ell fil dashboard, planner w statistics.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 27 -->
+  <section class="slide" data-title="JavaScript — rôle">
+    <p class="eyebrow">assets/js/app.js · 1/3</p>
+    <h1>El JavaScript yzid chnowa?</h1>
+    <div class="grid3">
+      <div class="card blue"><h3>Validation</h3><p>Confirmation password + champs requis 9bal l'envoi.</p></div>
+      <div class="card green"><h3>Aperçus</h3><p>Score priorité yetbaddel direct m3a difficulté/coef/date.</p></div>
+      <div class="card orange"><h3>Dispos</h3><p>Total hebdomadaire yet7seb fil 7in.</p></div>
+      <div class="card purple"><h3>Génération</h3><p><code>fetch</code> POST → JSON → update bla reload.</p></div>
+      <div class="card blue"><h3>Graphique</h3><p>Yersem SVG b JavaScript men el totaux.</p></div>
+      <div class="card red"><h3>Suppression</h3><p><code>confirm()</code> 9bal ma tamsa7.</p></div>
+    </div>
+    <p class="muted">Kol chay yet7ell f <code>DOMContentLoaded</code> = mora ma HTML ywajed.</p>
+  </section>
+
+  <!-- 28 -->
+  <section class="slide" data-title="JavaScript — validation + aperçus">
+    <p class="eyebrow">assets/js/app.js · 2/3</p>
+    <h1>Validation w aperçus</h1>
+    <div class="split">
+      <div>
+        <pre class="code"><code>// confirmation password
+input.setCustomValidity(
+  input.value !== original.value
+    ? 'Les mots de passe ne correspondent pas.' : ''
+);
+
+// 9bal suppression
+if (!window.confirm(msg)) e.preventDefault();</code></pre>
+      </div>
+      <div>
+        <div class="card blue" style="margin-bottom:9px"><h3>Priority preview</h3><p class="small"><code>difficulty*4 + coefficient*3</code> + " + urgence".</p></div>
+        <div class="card green"><h3>Exam preview</h3><p class="small">Y9ra <code>JJ/MM/AAAA</code>, yverifi b <code>Date.UTC</code> round-trip, y7seb <code>+30 - days</code>.</p></div>
+      </div>
+    </div>
+    <p class="muted">Hedha <b>aperçu</b> bark. El 7seb el 7a9i9i dima fil PHP — JS ma yet2amanch.</p>
+  </section>
+
+  <!-- 29 -->
+  <section class="slide" data-title="JavaScript — fetch + rendu">
+    <p class="eyebrow">assets/js/app.js · 3/3</p>
+    <h1>Génération bla reload</h1>
+    <pre class="code"><code>const response = await fetch('planner.php?action=generate', {
+  method: 'POST',
+  headers: { 'X-CSRF-Token': meta.content },
+  credentials: 'same-origin'
+});
+const result = await response.json();
+if (!response.ok) throw new Error(result.error);
+renderSchedule(result.schedule);
+renderChart(result.totals);</code></pre>
+    <div class="grid3">
+      <div class="card blue"><h3><code>fetch</code></h3><p>Talab fil background. <code>credentials</code> = yab3ath cookie session.</p></div>
+      <div class="card green"><h3><code>renderSchedule</code></h3><p>Yasna3 divs b <code>textContent</code> (mch innerHTML) → anti-XSS.</p></div>
+      <div class="card purple"><h3><code>renderChart</code></h3><p>Yasna3 <code>text</code>/<code>rect</code> SVG + légende b couleurs.</p></div>
+    </div>
+  </section>
+
+  <!-- 30 -->
+  <section class="slide" data-title="Algo — priorité">
+    <p class="eyebrow">PlannerController::generate() · 1/4</p>
+    <h1>El priorité</h1>
+    <div class="card orange" style="text-align:center; padding:22px">
+      <p class="mono" style="font-size:clamp(16px,2vw,26px); color:#fff">priorité = (difficulté × 4) + (coefficient × 3) + (30 − jours restants)</p>
+    </div>
+    <div class="grid3">
+      <div class="card blue"><h3>Difficulté</h3><p>1–5 → ×4.</p></div>
+      <div class="card purple"><h3>Coefficient</h3><p>0.1–20 → ×3.</p></div>
+      <div class="card green"><h3>Urgence</h3><p>30 − jours avant examen.</p></div>
+    </div>
+    <p class="muted"><code>diff()-&gt;format('%r%a')</code> = +8 wala −3. Ila el priorité ≤ 0 → yzid <b>nafs décalage</b> l'kolhom bach yeb9a el classement w les poids positifs.</p>
+  </section>
+
+  <!-- 31 -->
+  <section class="slide" data-title="Algo — exemple chiffré">
+    <p class="eyebrow">PlannerController::generate() · 2/4</p>
+    <h1>Methal b chiffres</h1>
+    <table>
+      <thead><tr><th>Matière</th><th>Difficulté</th><th>Coef.</th><th>Examen</th><th>Calcul</th><th>Priorité</th></tr></thead>
+      <tbody>
+        <tr><td>Mathématiques</td><td>5</td><td>4</td><td>+8 j</td><td>20 + 12 + 22</td><td><b>54</b></td></tr>
+        <tr><td>Réseaux</td><td>4</td><td>3</td><td>+15 j</td><td>16 + 9 + 15</td><td><b>40</b></td></tr>
+        <tr><td>Java</td><td>3</td><td>2</td><td>+22 j</td><td>12 + 6 + 8</td><td><b>26</b></td></tr>
+      </tbody>
+    </table>
+    <div class="flow">
+      <div class="step"><b>1</b>7seb priorité</div><div class="arrow">→</div>
+      <div class="step"><b>2</b>rattab men l'akber</div><div class="arrow">→</div>
+      <div class="step"><b>3</b>9assem les heures</div><div class="arrow">→</div>
+      <div class="step"><b>4</b>sauvegarde transaction</div>
+    </div>
+  </section>
+
+  <!-- 32 -->
+  <section class="slide" data-title="Algo — distribution">
+    <p class="eyebrow">PlannerController::generate() · 3/4</p>
+    <h1>Kifech yet9assem el wa9t?</h1>
+    <div class="split">
+      <div>
+        <div class="card blue" style="margin-bottom:9px">
+          <h3>Ratio</h3>
+          <p class="mono" style="color:#fff">priorité / (heures déjà 3titha + 1)</p>
+          <p class="small" style="margin-top:6px">El matière li ratio mte3ha a3la tekhou se3a. Kol ma tekhou, ratio mte3ha yen9as → el ba9i yel7a9.</p>
+        </div>
+        <div class="card red">
+          <h3>Charte</h3>
+          <p class="small">Ma ta9rach 3al matière ba3d date examen mte3ha (<code>exam_date &gt;= dateKey</code>). Ila ma b9ach 7atta matière → break.</p>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Se3a</th><th>Math</th><th>Réseaux</th><th>Java</th><th>Choisi</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>54</td><td>40</td><td>26</td><td>Math</td></tr>
+          <tr><td>2</td><td>27</td><td>40</td><td>26</td><td>Réseaux</td></tr>
+          <tr><td>3</td><td>27</td><td>20</td><td>26</td><td>Math</td></tr>
+          <tr><td>4</td><td>18</td><td>20</td><td>26</td><td>Java</td></tr>
+          <tr><td>5</td><td>18</td><td>20</td><td>13</td><td>Réseaux</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Hakka 7atta matière ma tebla3ch el kol — répartition 3adla 7asb el priorité.</p>
+  </section>
+
+  <!-- 33 -->
+  <section class="slide" data-title="Algo — sauvegarde + JSON">
+    <p class="eyebrow">PlannerController::generate() · 4/4</p>
+    <h1>Men el calcul l'base w l'navigateur</h1>
+    <div class="split">
+      <div class="steps">
+        <div class="step">Yjama3 <code>$daily[date][subject] += 1</code>.</div>
+        <div class="step">Y7awwel l'<code>$items</code> (date, matière, heures).</div>
+        <div class="step"><code>replaceGenerated()</code>: DELETE période → INSERT → commit / rollback.</div>
+        <div class="step">Yrajja3 JSON: schedule + totals + total_hours.</div>
+      </div>
+      <pre class="code"><code>{
+  "message": "Planning généré et enregistré.",
+  "schedule": [
+    { "date": "2026-12-08", "day": "Lundi",
+      "items": [{ "subject": "Math", "hours": 2 }] }
+  ],
+  "totals": [
+    { "name": "Math", "hours": 12, "percentage": 40.0 }
+  ],
+  "total_hours": 30
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- 34 -->
+  <section class="slide" data-title="Flux auth">
+    <p class="eyebrow">Parcours · 1/3</p>
+    <h1>Inscription / connexion / déconnexion</h1>
+    <div class="grid3">
+      <div class="card blue">
+        <h3>Inscription</h3>
+        <ul class="clean">
+          <li>Validation kol champ.</li>
+          <li><code>password_hash</code>.</li>
+          <li><code>INSERT</code> + session.</li>
+          <li>Redirect dashboard.</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3>Connexion</h3>
+        <ul class="clean">
+          <li><code>findByEmail</code>.</li>
+          <li><code>password_verify</code>.</li>
+          <li><code>session_regenerate_id</code>.</li>
+          <li>Message 3am ila ghalet.</li>
+        </ul>
+      </div>
+      <div class="card red">
+        <h3>Déconnexion</h3>
+        <ul class="clean">
+          <li>Form POST + CSRF.</li>
+          <li>Clear session + cookie.</li>
+          <li><code>session_destroy</code>.</li>
+          <li>Redirect login.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">El logout mch b lien GET — 7it ay lien men site kharji ynejjem ykharrej el user.</p>
+  </section>
+
+  <!-- 35 -->
+  <section class="slide" data-title="Flux data">
+    <p class="eyebrow">Parcours · 2/3</p>
+    <h1>Matières / examens / dispos</h1>
+    <div class="grid3">
+      <div class="card blue">
+        <h3>Matière</h3>
+        <p class="small">POST save → validation (nom, diff 1–5, coef 0.1–20) → create/update → flash + redirect.</p>
+      </div>
+      <div class="card orange">
+        <h3>Examen</h3>
+        <p class="small">POST save → date JJ/MM/AAAA + mch passé + propriété matière → upsert/update.</p>
+      </div>
+      <div class="card green">
+        <h3>Dispos</h3>
+        <p class="small">POST hours[Day] → kol nhar 0–12 → upsert kol nhar → flash.</p>
+      </div>
+    </div>
+    <p class="lead">El 9a3ida: <b>validation HTML</b> l'confort + <b>validation PHP</b> hiya el 7a9i9iya + <b>contraintes SQL</b> k7it final.</p>
+  </section>
+
+  <!-- 36 -->
+  <section class="slide" data-title="Flux planning + stats">
+    <p class="eyebrow">Parcours · 3/3</p>
+    <h1>Génération / dashboard / stats</h1>
+    <div class="grid3">
+      <div class="card purple">
+        <h3>Génération</h3>
+        <p class="small">Bouton → fetch POST → 401/419/422 ila mochkel → algo → transaction → JSON → JS yersem.</p>
+      </div>
+      <div class="card blue">
+        <h3>Dashboard</h3>
+        <p class="small"><code>countForUser</code> ×2 + <code>nextForUser</code> + <code>totalHours</code> + <code>upcomingForUser(30)</code> + chart.</p>
+      </div>
+      <div class="card green">
+        <h3>Statistiques</h3>
+        <p class="small">Chart totals + <code>planningData</code> → priorité → <code>usort</code> → top matière + insight.</p>
+      </div>
+    </div>
+    <p class="muted">Nafs formule mte3 priorité m3awda fil statistics bach el "matière à surveiller" tkoun cohérente m3a el générateur.</p>
+  </section>
+
+  <!-- 37 -->
+  <section class="slide" data-title="Sécurité">
+    <p class="eyebrow">Sécurité</p>
+    <h1>7 chmayet, 7maya</h1>
+    <table>
+      <thead><tr><th>7maya</th><th>Fin</th><th>3alech</th></tr></thead>
+      <tbody>
+        <tr><td>Hash password</td><td><code>password_hash</code> / <code>password_verify</code></td><td>El base ma tkhazzench password clair.</td></tr>
+        <tr><td>Session</td><td>cookie HttpOnly + SameSite + Secure</td><td>Ma yetsarraqch el bracelet.</td></tr>
+        <tr><td>Regenerate ID</td><td>mora login / password</td><td>Session fixation.</td></tr>
+        <tr><td>CSRF</td><td>token + <code>hash_equals</code></td><td>Site kharji ma ynejjemch yab3ath b ismek.</td></tr>
+        <tr><td>SQL injection</td><td>prepare + execute</td><td>Input ma yetfassarch SQL.</td></tr>
+        <tr><td>XSS</td><td><code>e()</code> + <code>textContent</code></td><td>HTML/JS men data ma yekhdemch.</td></tr>
+        <tr><td>Propriété</td><td><code>WHERE user_id</code> + belongsToUser</td><td>Data mte3 7add ekher.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Zid: redirect b liste m9ayda + transaction + validation double (HTML + PHP) + regex 3al esm el base.</p>
+  </section>
+
+  <!-- 38 -->
+  <section class="slide" data-title="7alat ghalta">
+    <p class="eyebrow">Comportement</p>
+    <h1>Chnouwa ysar fil 7alat ghalta?</h1>
+    <table>
+      <thead><tr><th>7ala</th><th>Résultat</th></tr></thead>
+      <tbody>
+        <tr><td>Ma connectitch w t7ell page privée</td><td>redirect <code>login.php</code></td></tr>
+        <tr><td>CSRF ghalet / expiré</td><td><b>419</b> + message (JSON ila AJAX)</td></tr>
+        <tr><td>Session expirée fil bouton générer</td><td><b>401</b> JSON</td></tr>
+        <tr><td>Ma 3andekch matière b examen</td><td><b>422</b> JSON message</td></tr>
+        <tr><td>Ma 3andekch se3a disponible</td><td><b>422</b> JSON message</td></tr>
+        <tr><td>Examen 3adda</td><td>ma techkedhch se3a mte3ou</td></tr>
+        <tr><td>Page ma mawjoudach</td><td><b>404</b></td></tr>
+        <tr><td>T7ell <code>views/...</code> direct</td><td>erreurs — ma fammech fuite data</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 39 -->
+  <section class="slide" data-title="Améliorations">
+    <p class="eyebrow">Après l'examen</p>
+    <h1>Chnowa n7assen law 7abbejt</h1>
+    <div class="grid2">
+      <div class="card blue"><h3>1. Priorité wa7da</h3><p>El formule m3awda fi 3 blayes → fonction partagée wa7da.</p></div>
+      <div class="card purple"><h3>2. Dashboard/Stats controllers</h3><p>El logique fil router → controller mte3ou.</p></div>
+      <div class="card orange"><h3>3. Pagination</h3><p><code>LIMIT days*10</code> ymken y9ass séances m3a bzf matières.</p></div>
+      <div class="card red"><h3>4. Bloquer views direct</h3><p><code>.htaccess</code> fil production bach ma yet7ellouch men URL.</p></div>
+      <div class="card green"><h3>5. Tests</h3><p>Tests mte3 l'algorithme b dates/matières fixes.</p></div>
+      <div class="card blue"><h3>6. Textes</h3><p>Mélange "tu/vous" fil interface → wa7ed style.</p></div>
+    </div>
+  </section>
+
+  <!-- 40 -->
+  <section class="slide center" data-title="Résumé + tournage">
+    <p class="eyebrow">Résumé</p>
+    <h1>Kol chay b 4 lignes</h1>
+    <div class="grid4" style="width:100%">
+      <div class="card blue"><h3>Racine</h3><p>Biban + router.</p></div>
+      <div class="card purple"><h3>Controller</h3><p>Validation + décision.</p></div>
+      <div class="card green"><h3>Model</h3><p>SQL préparé + filtre user.</p></div>
+      <div class="card orange"><h3>View + JS</h3><p>HTML b <code>e()</code> + génération AJAX.</p></div>
+    </div>
+    <p class="lead">El générateur: priorité (diff×4 + coef×3 + urgence) → ratio <code>priorité/(assigned+1)</code> → transaction. El sécurité: hash + session + CSRF + prepared + ownership + escape.</p>
+    <div class="card" style="width:100%">
+      <h3>L'tournage</h3>
+      <p class="small">OBS → <b>Window Capture</b> (Chrome full screen) + <b>Audio Input</b> → 1920×1080, 30fps, MP4. 9ra men <code>script-video.md</code>, w est5dem <span class="kbd">→</span> bach tbadal slide. Bsa7tk! 🎬</p>
+    </div>
+  </section>
+
+  <nav class="nav" aria-label="Navigation">
+    <button id="prev" title="Slide 9bal (←)" aria-label="Précédent">←</button>
+    <button id="next" title="Slide jeya (→)" aria-label="Suivant">→</button>
+  </nav>
+</div>
+
+<div class="overview" id="overview" hidden>
+  <h2>Vue d'ensemble <span class="muted small">— klik 3al slide, wala <span class="kbd">O</span> bach tsakker</span></h2>
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const bar = document.getElementById('bar');
+  const title = document.getElementById('title');
+  const overview = document.getElementById('overview');
+  const ovGrid = document.getElementById('ov-grid');
+  let index = 0;
+
+  function show(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((slide, n) => slide.classList.toggle('active', n === index));
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+    bar.style.width = ((index + 1) / slides.length * 100) + '%';
+    title.textContent = slides[index].dataset.title || '';
+    try {
+      history.replaceState(null, '', '#' + (index + 1));
+    } catch (error) {
+      // File:// fil ba3d el navigateurs yamna3 replaceState — el slides teb9a tekhdem.
+    }
+    slides[index].scrollTop = 0;
+  }
+
+  function toggleOverview(force) {
+    const open = typeof force === 'boolean' ? force : overview.hidden;
+    overview.hidden = !open;
+  }
+
+  function buildOverview() {
+    slides.forEach((slide, n) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const b = document.createElement('b');
+      b.textContent = String(n + 1).padStart(2, '0');
+      button.append(b, document.createTextNode(slide.dataset.title || 'Slide ' + (n + 1)));
+      button.addEventListener('click', () => {
+        show(n);
+        toggleOverview(false);
+      });
+      ovGrid.append(button);
+    });
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'PageDown':
+      case ' ':
+        event.preventDefault();
+        show(index + 1);
+        break;
+      case 'ArrowLeft':
+      case 'PageUp':
+        event.preventDefault();
+        show(index - 1);
+        break;
+      case 'Home':
+        event.preventDefault();
+        show(0);
+        break;
+      case 'End':
+        event.preventDefault();
+        show(slides.length - 1);
+        break;
+      case 'o':
+      case 'O':
+        event.preventDefault();
+        toggleOverview();
+        break;
+      case 'Escape':
+        toggleOverview(false);
+        break;
+      case 'f':
+      case 'F':
+        event.preventDefault();
+        toggleFullscreen();
+        break;
+      default:
+        break;
+    }
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(index - 1));
+  document.getElementById('next').addEventListener('click', () => show(index + 1));
+
+  // Swipe 3al téléphone / trackpad
+  let touchStartX = null;
+  document.addEventListener('touchstart', (event) => {
+    touchStartX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchend', (event) => {
+    if (touchStartX === null) return;
+    const delta = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 60) {
+      show(index + (delta < 0 ? 1 : -1));
+    }
+    touchStartX = null;
+  }, { passive: true });
+
+  buildOverview();
+
+  const fromHash = parseInt((location.hash || '').replace('#', ''), 10);
+  show(Number.isFinite(fromHash) && fromHash > 0 ? fromHash - 1 : 0);
+})();
+</script>
+</body>
+</html>
